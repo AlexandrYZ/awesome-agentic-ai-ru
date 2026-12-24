@@ -9,9 +9,9 @@ src = "book/src"
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
-git-repository-url = "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
-edit-url-template = "https://github.com/WenyuChiou/awesome-agentic-ai-zh/edit/main/{path}"
-site-url = "/awesome-agentic-ai-zh/"
+git-repository-url = "https://github.com/AlexandrYZ/awesome-agentic-ai-ru"
+edit-url-template = "https://github.com/AlexandrYZ/awesome-agentic-ai-ru/edit/main/{path}"
+site-url = "/awesome-agentic-ai-ru/"
 
 [output.html.search]
 enable = true
