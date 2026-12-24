@@ -28,12 +28,15 @@ rm -rf "$SRC_DIR"
 mkdir -p "$SRC_DIR/stages" "$SRC_DIR/branches" "$SRC_DIR/walkthroughs" "$SRC_DIR/resources"
 
 # 複製 zh 版本的 markdown 檔案到 book/src/
-cp README.md "$SRC_DIR/README.md"
+# This book publishes the zh-TW corpus. Its language links open the repository editions.
+sed 's|href="./README|href="https://github.com/AlexandrYZ/awesome-agentic-ai-ru/blob/main/README|g' \
+    README.zh-TW.md > "$SRC_DIR/README.zh-TW.md"
 cp CONTRIBUTING.md "$SRC_DIR/CONTRIBUTING.md"
 cp stages/*.md "$SRC_DIR/stages/" 2>/dev/null || true
 cp branches/*.md "$SRC_DIR/branches/" 2>/dev/null || true
 cp walkthroughs/*.md "$SRC_DIR/walkthroughs/" 2>/dev/null || true
 cp resources/*.md "$SRC_DIR/resources/" 2>/dev/null || true
+cp -R resources/diagrams "$SRC_DIR/resources/"
 
 # 移除 .en.md（mdBook 只渲染主語版本）
 find "$SRC_DIR" -name "*.en.md" -delete
@@ -42,7 +45,7 @@ find "$SRC_DIR" -name "*.en.md" -delete
 cat > "$SRC_DIR/SUMMARY.md" <<'EOF'
 # Summary
 
-[awesome-agentic-ai-zh](README.md)
+[awesome-agentic-ai-zh](README.zh-TW.md)
 
 # 主路線
 

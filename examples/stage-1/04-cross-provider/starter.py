@@ -89,15 +89,16 @@ def call_gemini(prompt: str) -> Reply | None:
     from google import genai
 
     client = genai.Client()
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
     t0 = time.time()
     r = client.models.generate_content(
-        model="gemini-2.0-flash",
+        model=model,
         contents=prompt,
     )
     usage = getattr(r, "usage_metadata", None)
     return Reply(
         provider="Google",
-        model="gemini-2.0-flash",
+        model=model,
         text=r.text,
         in_tokens=getattr(usage, "prompt_token_count", 0) or 0,
         out_tokens=getattr(usage, "candidates_token_count", 0) or 0,
@@ -107,10 +108,14 @@ def call_gemini(prompt: str) -> Reply | None:
 
 def compare(prompt: str) -> list[Reply]:
     replies = []
-    for fn in (call_claude, call_openai, call_gemini):
-        r = fn(prompt)
+    for provider, call in (("Anthropic", call_claude), ("OpenAI", call_openai), ("Google", call_gemini)):
+        try:
+            r = call(prompt)
+        except Exception as error:
+            print(f"⚠ {provider} failed ({type(error).__name__})", file=sys.stderr)
+            continue
         if r is None:
-            print(f"⚠ skip {fn.__name__}（沒有對應 API key）")
+            print(f"⚠ skip {provider}（沒有對應 API key）")
         else:
             replies.append(r)
     return replies

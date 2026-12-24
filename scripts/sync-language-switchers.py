@@ -8,6 +8,8 @@ sync-language-switchers.py — 統一三語檔案頂部的 language switcher
   <file>.zh-Hans.md = zh-Hans mirror
   <file>.ru.md      = Russian mirror
 
+根目錄 README.md = Russian, README.zh-TW.md = Traditional Chinese.
+
 每個檔案的頂部都需要 4-way switcher，把目前 active 的語言粗體、其他連結。
 
 執行：
@@ -46,6 +48,14 @@ EXCLUDE_PATHS = {
 EXCLUDE_DIRS = {".github", "scripts", "book", ".ai", ".claude", "node_modules"}
 
 
+ROOT_READMES = {
+    "zh-TW": "README.zh-TW.md",
+    "zh-Hans": "README.zh-Hans.md",
+    "en": "README.en.md",
+    "ru": "README.md",
+}
+
+
 def find_paired_files() -> list[tuple[Path, Optional[Path], Optional[Path], Optional[Path]]]:
     """找所有 (zh-TW, en, zh-Hans, ru) 四檔組合。"""
     quads = []
@@ -62,7 +72,7 @@ def find_paired_files() -> list[tuple[Path, Optional[Path], Optional[Path], Opti
             continue
         # 跳過 EXCLUDE_PATHS
         rel = md_path.relative_to(REPO_ROOT).as_posix()
-        if rel in EXCLUDE_PATHS:
+        if rel in EXCLUDE_PATHS or md_path.parent == REPO_ROOT and md_path.name.startswith("README."):
             continue
 
         en_path = md_path.with_suffix(".en.md")
@@ -83,29 +93,21 @@ def find_paired_files() -> list[tuple[Path, Optional[Path], Optional[Path], Opti
     return quads
 
 
-def make_readme_switcher(active: str, has_en: bool, has_zh_hans: bool, has_ru: bool) -> str:
-    """README.md / README.en.md / README.zh-Hans.md / README.ru.md 用的 div 區塊 switcher。"""
+def make_readme_switcher(active: str, legacy: bool = False) -> str:
+    """Render the root landing-page switcher from the available languages."""
     parts = []
     label_map = {"zh-TW": "繁體中文", "en": "English", "zh-Hans": "简体中文", "ru": "Русский"}
 
-    for lang in ("zh-TW", "zh-Hans", "en", "ru"):
-        if lang == "zh-Hans" and not has_zh_hans:
-            continue
-        if lang == "en" and not has_en:
-            continue
-        if lang == "ru" and not has_ru:
-            continue
+    languages = list(ROOT_READMES)
+    if active == "ru" and not legacy:
+        languages = ["ru", *languages[:-1]]
+    for lang in languages:
+        name = ROOT_READMES[lang]
         label = label_map[lang]
         if lang == active:
             parts.append(f"<strong>{label}</strong>")
-        else:
-            href_map = {
-                "zh-TW": "./README.md",
-                "en": "./README.en.md",
-                "zh-Hans": "./README.zh-Hans.md",
-                "ru": "./README.ru.md",
-            }
-            parts.append(f'<a href="{href_map[lang]}">{label}</a>')
+        elif (REPO_ROOT / name).is_file():
+            parts.append(f'<a href="./{name}">{label}</a>')
 
     return f'<div align="right">\n  {" | ".join(parts)}\n</div>'
 
@@ -171,11 +173,8 @@ def update_file(path: Path, lang: str, has_en: bool, has_zh_hans: bool, has_ru: 
 
     start, end, kind = detect_switcher_block(content)
 
-    # README 用 div block，一般檔用 inline
-    is_readme = path.name.startswith("README")
-
-    if is_readme:
-        new_switcher = make_readme_switcher(lang, has_en, has_zh_hans, has_ru)
+    if path.parent == REPO_ROOT and path.name.startswith("README."):
+        new_switcher = make_readme_switcher(lang, legacy=path.name == "README.ru.md")
     else:
         # 從 path 名字算 base_name（去掉 .en / .zh-Hans / .ru suffix 後再去掉 .md）
         name = path.name
@@ -237,6 +236,13 @@ def main():
     print(f"Found {len(quads)} canonical zh-TW files with at least one mirror.\n")
 
     changed = 0
+    root_pages = {name: lang for lang, name in ROOT_READMES.items()}
+    root_pages["README.ru.md"] = "ru"
+    for name, lang in root_pages.items():
+        path = REPO_ROOT / name
+        if path.is_file() and update_file(path, lang, False, False, False, args.apply):
+            changed += 1
+
     for zh_tw, en, zh_hans, ru in quads:
         has_en = en is not None
         has_zh_hans = zh_hans is not None

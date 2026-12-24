@@ -28,7 +28,7 @@ All of that is covered in 70 lines of Python.
 ```bash
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...
-python starter.py
+python starter_anthropic.py
 ```
 
 Expected:
@@ -52,10 +52,10 @@ Expected:
 ## Validate the logic without spending API credits
 
 ```bash
-python test.py
+python test_anthropic.py
 ```
 
-`test.py` uses `unittest.mock.MagicMock` to replace the Anthropic client and feed canned responses, validating your loop logic. Expected:
+`test_anthropic.py` uses `unittest.mock.MagicMock` to replace the Anthropic client and feed canned responses, validating your loop logic. Expected:
 
 ```
 ✅ test_calculator_basic
@@ -90,7 +90,7 @@ python test.py
 Default model is `claude-haiku-4-5` (cheapest). Switch to Sonnet:
 
 ```bash
-MODEL=claude-sonnet-4-5 python starter.py
+MODEL=claude-sonnet-4-5 python starter_anthropic.py
 ```
 
 Or change `MODEL = ...` in `starter.py`.

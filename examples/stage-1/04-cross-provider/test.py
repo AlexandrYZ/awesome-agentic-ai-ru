@@ -65,9 +65,20 @@ def test_compare_one_provider_set():
     print("✅ test_compare_one_provider_set")
 
 
+def test_compare_continues_after_provider_error():
+    openai = Reply("OpenAI", "test", "hello", 10, 20, 100)
+    gemini = Reply("Google", "test", "hello", 10, 20, 100)
+    with patch("starter.call_claude", side_effect=RuntimeError("unavailable")), \
+         patch("starter.call_openai", return_value=openai), \
+         patch("starter.call_gemini", return_value=gemini):
+        assert compare("hello") == [openai, gemini]
+    print("✅ test_compare_continues_after_provider_error")
+
+
 if __name__ == "__main__":
     test_skip_when_no_key()
     test_compare_returns_only_valid_replies()
     test_reply_dataclass_shape()
     test_compare_one_provider_set()
+    test_compare_continues_after_provider_error()
     print("\n🎉 全部通過 — Cross-provider 邏輯正確（skip-on-missing-key 已驗）")

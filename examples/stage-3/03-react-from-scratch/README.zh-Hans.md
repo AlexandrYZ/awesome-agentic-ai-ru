@@ -28,7 +28,7 @@ LangGraph / CrewAI 把这个 loop 藏起来了。你**自己写过一次**才知
 ```bash
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...
-python starter.py
+python starter_anthropic.py
 ```
 
 预期看到：
@@ -52,10 +52,10 @@ python starter.py
 ## 不花钱验证程式逻辑
 
 ```bash
-python test.py
+python test_anthropic.py
 ```
 
-`test.py` 用 `unittest.mock.MagicMock` 取代 Anthropic client、塞固定 response、验证你的 loop 逻辑。预期：
+`test_anthropic.py` 用 `unittest.mock.MagicMock` 取代 Anthropic client、塞固定 response、验证你的 loop 逻辑。预期：
 
 ```
 ✅ test_calculator_basic
@@ -90,7 +90,7 @@ python test.py
 预设用 `claude-haiku-4-5`（最便宜）。改成 sonnet：
 
 ```bash
-MODEL=claude-sonnet-4-5 python starter.py
+MODEL=claude-sonnet-4-5 python starter_anthropic.py
 ```
 
 或在 `starter.py` 改 `MODEL = ...` 那行。

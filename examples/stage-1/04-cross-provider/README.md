@@ -1,5 +1,3 @@
-> **繁體中文** | [简体中文](./README.zh-Hans.md) | [English](./README.en.md)
-
 # 練習 4：Cross-Provider 比較（Claude / GPT / Gemini）
 
 對應 [Stage 1 — LLM 基礎](../../../stages/01-llm-basics.md) 練習 4。
@@ -24,6 +22,7 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...
 export OPENAI_API_KEY=sk-...
 export GOOGLE_API_KEY=...
+# Gemini 預設使用 gemini-3.6-flash；可用 GEMINI_MODEL 覆寫。
 
 python starter.py
 ```
@@ -33,7 +32,7 @@ python starter.py
 ```
 prompt: 用 1-2 句話解釋 AGI 跟 narrow AI 的差別。
 ============================================================
-⚠ skip call_gemini（沒有對應 API key）
+⚠ skip Google（沒有對應 API key）
 
 [Anthropic / claude-haiku-4-5]  latency=823ms  in=21 out=58
 AGI（通用人工智慧）能跨領域學習與解題；narrow AI 只擅長單一任務...
@@ -50,13 +49,14 @@ Narrow AI 專精於特定任務（如下棋、辨識）、AGI 則具備...
 python test.py
 ```
 
-4 個 test 都用 `unittest.mock.patch` 取代 SDK：
+5 個 test 都用 `unittest.mock.patch` 取代 SDK：
 
 ```
 ✅ test_skip_when_no_key
 ✅ test_compare_returns_only_valid_replies
 ✅ test_reply_dataclass_shape
 ✅ test_compare_one_provider_set
+✅ test_compare_continues_after_provider_error
 
 🎉 全部通過 — Cross-provider 邏輯正確（skip-on-missing-key 已驗）
 ```
